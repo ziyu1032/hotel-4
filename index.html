@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Harborview Hotel | English Booking & Conversation Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f7fb;
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hotel-header {
+            background: linear-gradient(135deg, #1e4a76 0%, #2c6e9e 100%);
+            padding: 24px 20px;
+            color: white;
+            text-align: center;
+        }
+        .hotel-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .hotel-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: normal;
+        }
+        .tagline {
+            font-size: 0.85rem;
+            margin-top: 8px;
+            opacity: 0.85;
+        }
+
+        .step-indicator {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #eef2f6;
+            padding: 12px 20px;
+            gap: 12px;
+        }
+        .step {
+            flex: 1;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #94a3b8;
+            position: relative;
+        }
+        .step.active {
+            color: #2b6e9e;
+        }
+        .step.completed {
+            color: #10b981;
+        }
+        .step-number {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            line-height: 24px;
+            background: #e2e8f0;
+            border-radius: 30px;
+            color: #475569;
+            font-size: 0.7rem;
+            margin-right: 6px;
+        }
+        .step.active .step-number {
+            background: #2b6e9e;
+            color: white;
+        }
+        .step.completed .step-number {
+            background: #10b981;
+            color: white;
+        }
+
+        .panel {
+            padding: 20px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+        select, input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 28px;
+            font-size: 1rem;
+            background: white;
+            appearance: none;
+        }
+
+        /* 额外服务勾选变色样式 */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0;
+            padding: 10px 14px;
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+        }
+        .checkbox-group.checked {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            flex-shrink: 0;
+            accent-color: #2b6e9e;
+        }
+        .checkbox-group label {
+            margin: 0;
+            font-weight: normal;
+            font-size: 0.9rem;
+            line-height: 1.3;
+            cursor: pointer;
+        }
+
+        .price-card {
+            background: #f0f9ff;
+            border-radius: 24px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: center;
+            border-left: 4px solid #2b6e9e;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            background: #2b6e9e;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #2b6e9e;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-success {
+            background: #10b981;
+        }
+
+        .confirm-card {
+            background: #f8fafc;
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .confirm-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .total-price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1e4a76;
+            text-align: center;
+            margin: 16px 0 8px;
+        }
+
+        .conversation-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .convo-summary {
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 12px 16px;
+            font-size: 0.75rem;
+            border-left: 3px solid #2b6e9e;
+        }
+        .convo-summary p {
+            margin: 6px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .convo-summary .check-mark {
+            color: #10b981;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .chat-window {
+            background: #fefcf5;
+            border-radius: 28px;
+            padding: 16px;
+            max-height: 55vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            max-width: 90%;
+            padding: 12px 16px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .hotel-msg {
+            background: #e1f0fa;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+        .guest-msg {
+            background: #ffecce;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+        .options-area {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background: white;
+            border: 1.5px solid #ffbe76;
+            border-radius: 40px;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-btn:active {
+            transform: scale(0.97);
+        }
+        .option-btn.option-btn-clicked {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            opacity: 1;
+            cursor: default;
+            pointer-events: none;
+        }
+        .feedback {
+            font-size: 0.75rem;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+        .feedback-error {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        .feedback-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .restart-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            margin-top: 12px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="hotel-header">
+        <div class="hotel-name">🌊 Harborview Hotel <span class="hotel-badge">English Practice</span></div>
+        <div class="tagline">Book your stay → Confirm → Speak with the front desk</div>
+    </div>
+
+    <div class="step-indicator">
+        <div class="step" id="step1Indicator">📝 Book</div>
+        <div class="step" id="step2Indicator">✅ Confirm</div>
+        <div class="step" id="step3Indicator">🎙️ Practice</div>
+    </div>
+
+    <div id="step1" class="panel active">
+        <div class="form-group">
+            <label>Room Type</label>
+            <select id="roomType">
+                <option value="single">Single Room (city view)</option>
+                <option value="double">Double Room (queen bed)</option>
+                <option value="twin">Twin Room (2 single beds)</option>
+                <option value="family">Family Room (2 double beds)</option>
+                <option value="honeymoon">Honeymoon Suite (ocean view)</option>
+                <option value="executive">Executive Suite (living area)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Check-in</label>
+            <input type="date" id="checkin" value="2026-07-06" lang="en">
+        </div>
+        <div class="form-group">
+            <label>Check-out</label>
+            <input type="date" id="checkout" value="2026-07-09" lang="en">
+        </div>
+        <div class="form-group">
+            <label>Adults</label>
+            <select id="adults"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+        </div>
+        <div class="form-group">
+            <label>Children</label>
+            <select id="children"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+        </div>
+
+        <!-- 额外服务选项 -->
+        <div class="checkbox-group" id="group-breakfast">
+            <input type="checkbox" id="breakfast"> <label for="breakfast">🍳 Add Breakfast ($15/adult/day)</label>
+        </div>
+        <div class="checkbox-group" id="group-parkingSelf">
+            <input type="checkbox" id="parkingSelf"> <label for="parkingSelf">🚗 Self-parking ($15/night)</label>
+        </div>
+        <div class="checkbox-group" id="group-parkingValet">
+            <input type="checkbox" id="parkingValet"> <label for="parkingValet">🛎️ Valet ($25/night, in&out)</label>
+        </div>
+        <div class="checkbox-group" id="group-quietRoom">
+            <input type="checkbox" id="quietRoom"> <label for="quietRoom">🌙 Quiet room (away from street)</label>
+        </div>
+        <div class="checkbox-group" id="group-lateCheckout">
+            <input type="checkbox" id="lateCheckout"> <label for="lateCheckout">⏰ Request late check-out</label>
+        </div>
+        <div class="checkbox-group" id="group-rewardsMember">
+            <input type="checkbox" id="rewardsMember"> <label for="rewardsMember">⭐ Join Rewards Program</label>
+        </div>
+
+        <div class="price-card" id="pricePreview">
+            <div>💰 Estimated total:</div>
+            <div class="total-price" id="estimatedTotal">—</div>
+            <div>tax included · free Wi-Fi</div>
+        </div>
+        <button class="btn" id="submitBookingBtn">➡️ Proceed to Confirmation</button>
+    </div>
+
+    <div id="step2" class="panel">
+        <div class="confirm-card" id="confirmCard"></div>
+        <button class="btn btn-success" id="startConversationBtn">🎙️ Start English Conversation</button>
+        <button class="btn btn-secondary" id="backToBookingBtn" style="margin-top: 12px;">← Edit Reservation</button>
+    </div>
+
+    <div id="step3" class="panel">
+        <div class="conversation-wrapper">
+            <div class="convo-summary" id="convoSummary"></div>
+            <div class="chat-window" id="chatWindow">
+                <div id="optionsContainer"></div>
+            </div>
+            <div id="convoFeedback" class="feedback"></div>
+            <button class="restart-btn" id="restartConvoBtn">🔄 Restart Conversation</button>
+            <button class="btn btn-secondary" id="backToConfirmBtn" style="margin-top: 8px;">← Back to Summary</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const roomRates = { single: 89, double: 129, twin: 139, family: 179, honeymoon: 249, executive: 289 };
+    const roomDisplay = { single: "Single Room", double: "Double Room", twin: "Twin Room", family: "Family Room", honeymoon: "Honeymoon Suite", executive: "Executive Suite" };
+
+    let currentBooking = null;
+    let conversationActive = false;
+    let currentSteps = [];
+    let currentStepIndex = 0;
+    let convoFinished = false;
+    
+    let confirmedOptions = {
+        breakfast: false, parking: false, quietRoom: false, rewards: false, lateCheckout: false
+    };
+
+    function formatDateEN(dateStr) {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return dateStr;
+        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function formatDateRange(checkin, checkout) {
+        return `${formatDateEN(checkin)} → ${formatDateEN(checkout)}`;
+    }
+
+    const step1Div = document.getElementById('step1');
+    const step2Div = document.getElementById('step2');
+    const step3Div = document.getElementById('step3');
+    const step1Ind = document.getElementById('step1Indicator');
+    const step2Ind = document.getElementById('step2Indicator');
+    const step3Ind = document.getElementById('step3Indicator');
+    const submitBtn = document.getElementById('submitBookingBtn');
+    const backToBookingBtn = document.getElementById('backToBookingBtn');
+    const startConvoBtn = document.getElementById('startConversationBtn');
+    const backToConfirmBtn = document.getElementById('backToConfirmBtn');
+    const restartConvoBtn = document.getElementById('restartConvoBtn');
+    const confirmCard = document.getElementById('confirmCard');
+    const chatWindow = document.getElementById('chatWindow');
+    const optionsDiv = document.getElementById('optionsContainer');
+    const feedbackDiv = document.getElementById('convoFeedback');
+    const convoSummaryDiv = document.getElementById('convoSummary');
+
+    function calculateNights() {
+        const start = document.getElementById('checkin').value;
+        const end = document.getElementById('checkout').value;
+        if (!start || !end) return 0;
+        return Math.max(0, (new Date(end) - new Date(start)) / (1000*60*60*24));
+    }
+
+    // 勾选框变色逻辑
+    function bindCheckboxHighlight(checkboxId, groupId) {
+        const checkbox = document.getElementById(checkboxId);
+        const group = document.getElementById(groupId);
+        checkbox.addEventListener('change', () => {
+            if (checkbox.checked) {
+                group.classList.add('checked');
+            } else {
+                group.classList.remove('checked');
+            }
+        });
+    }
+
+    // 绑定所有额外服务
+    bindCheckboxHighlight('breakfast', 'group-breakfast');
+    bindCheckboxHighlight('parkingSelf', 'group-parkingSelf');
+    bindCheckboxHighlight('parkingValet', 'group-parkingValet');
+    bindCheckboxHighlight('quietRoom', 'group-quietRoom');
+    bindCheckboxHighlight('lateCheckout', 'group-lateCheckout');
+    bindCheckboxHighlight('rewardsMember', 'group-rewardsMember');
+
+    function updatePricePreview() {
+        const roomType = document.getElementById('roomType').value;
+        const rate = roomRates[roomType];
+        const nights = calculateNights();
+        if (nights === 0) { document.getElementById('estimatedTotal').innerText = "Select valid dates"; return; }
+        let total = rate * nights;
+        const adults = parseInt(document.getElementById('adults').value);
+        if (document.getElementById('breakfast').checked) total += adults * 15 * nights;
+        if (document.getElementById('parkingSelf').checked) total += 15 * nights;
+        if (document.getElementById('parkingValet').checked) total += 25 * nights;
+        document.getElementById('estimatedTotal').innerText = `$${total}`;
+    }
+
+    ['roomType','checkin','checkout','adults','breakfast','parkingSelf','parkingValet'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updatePricePreview);
+    });
+    updatePricePreview();
+
+    function captureBooking() {
+        const roomType = document.getElementById('roomType').value;
+        const checkin = document.getElementById('checkin').value;
+        const checkout = document.getElementById('checkout').value;
+        const nights = calculateNights();
+        const adults = parseInt(document.getElementById('adults').value);
+        const children = parseInt(document.getElementById('children').value);
+        const breakfast = document.getElementById('breakfast').checked;
+        let parking = "none";
+        if (document.getElementById('parkingSelf').checked) parking = "self";
+        if (document.getElementById('parkingValet').checked) parking = "valet";
+        const quietRoom = document.getElementById('quietRoom').checked;
+        const lateCheckout = document.getElementById('lateCheckout').checked;
+        const rewardsMember = document.getElementById('rewardsMember').checked;
+        let total = roomRates[roomType] * nights;
+        if (breakfast) total += adults * 15 * nights;
+        if (parking === "self") total += 15 * nights;
+        if (parking === "valet") total += 25 * nights;
+        return {
+            roomType, roomName: roomDisplay[roomType], checkin, checkout, nights, adults, children,
+            breakfast, parking, quietRoom, lateCheckout, rewardsMember, totalPrice: total
+        };
+    }
+
+    function showConfirmation(booking) {
+        const dateRange = formatDateRange(booking.checkin, booking.checkout);
+        confirmCard.innerHTML = `
+            <div class="confirm-row"><strong>Room:</strong> ${booking.roomName}</div>
+            <div class="confirm-row"><strong>Dates:</strong> ${dateRange} (${booking.nights} nights)</div>
+            <div class="confirm-row"><strong>Guests:</strong> ${booking.adults} adults, ${booking.children} children</div>
+            <div class="confirm-row"><strong>Breakfast:</strong> ${booking.breakfast ? '✓ Included' : 'Not added'}</div>
+            <div class="confirm-row"><strong>Parking:</strong> ${booking.parking === 'self' ? 'Self-parking' : (booking.parking === 'valet' ? 'Valet' : 'None')}</div>
+            <div class="confirm-row"><strong>Quiet room:</strong> ${booking.quietRoom ? '✓ Requested' : 'No'}</div>
+            <div class="confirm-row"><strong>Late check-out:</strong> ${booking.lateCheckout ? '✓ Requested' : 'No'}</div>
+            <div class="confirm-row"><strong>Rewards:</strong> ${booking.rewardsMember ? '✓ Member' : 'Not a member'}</div>
+            <div class="total-price">Total: $${booking.totalPrice}</div>
+        `;
+    }
+
+    function updateConvoSummaryWithConfirm(booking, confirmStatus) {
+        if (!booking) return;
+        const dateRangeEN = formatDateRange(booking.checkin, booking.checkout);
+        let breakfastLine = booking.breakfast ? '🍳 Breakfast included' : '🍳 No breakfast';
+        if (confirmStatus.breakfast) breakfastLine += ' <span class="check-mark">✓</span>';
+        
+        let parkingText = '';
+        if (booking.parking === 'self') parkingText = '🚗 Self-parking';
+        else if (booking.parking === 'valet') parkingText = '🛎️ Valet';
+        else parkingText = '🚫 No parking';
+        if (confirmStatus.parking) parkingText += ' <span class="check-mark">✓</span>';
+        
+        let quietText = booking.quietRoom ? '🌙 Quiet room requested' : '🔇 No room preference';
+        if (confirmStatus.quietRoom) quietText += ' <span class="check-mark">✓</span>';
+        
+        let rewardsText = booking.rewardsMember ? '⭐ Rewards member' : '⭐ Not a member';
+        if (confirmStatus.rewards) rewardsText += ' <span class="check-mark">✓</span>';
+        
+        let lateText = booking.lateCheckout ? '⏰ Late check-out requested' : '⏰ Standard check-out';
+        if (confirmStatus.lateCheckout) lateText += ' <span class="check-mark">✓</span>';
+        
+        convoSummaryDiv.innerHTML = `
+            <p><strong>📋 Your Reservation</strong></p>
+            <p><span>🏨 ${booking.roomName}</span> <span>💰 $${booking.totalPrice}</span></p>
+            <p>📅 ${dateRangeEN} (${booking.nights} nights)</p>
+            <p>👥 ${booking.adults} adults, ${booking.children} children</p>
+            <p>${breakfastLine}</p>
+            <p>${parkingText}</p>
+            <p>${quietText}</p>
+            <p>${rewardsText}</p>
+            <p>${lateText}</p>
+            <p style="font-size:0.7rem; margin-top:4px;">💡 Correctly confirm items → gets ✓</p>
+        `;
+    }
+
+    function buildDialogueSteps(b) {
+        const steps = [];
+        
+        steps.push({
+            hotelMsg: "📞 Harborview Hotel reservations. How may I help you today?",
+            options: [
+                { text: "I'd like to confirm my reservation.", correct: true, next: 1, feedback: "Great! Let me pull up your details." },
+                { text: "I need to cancel my booking.", correct: false, next: 0, feedback: "❌ Incorrect. Please confirm your reservation." },
+                { text: "What's the hotel's address?", correct: false, next: 0, feedback: "❌ Not relevant. Choose the correct option." }
+            ]
+        });
+        
+        steps.push({
+            hotelMsg: `Certainly. I see you have a reservation for a ${b.roomName}. Is that correct?`,
+            options: [
+                { text: `Yes, that's right. A ${b.roomName}.`, correct: true, next: 2, feedback: "✅ Correct!" },
+                { text: "No, I booked a Double Room.", correct: false, next: 1, feedback: "❌ That doesn't match." },
+                { text: "Actually, I need a Family Room.", correct: false, next: 1, feedback: "❌ Wrong room type." }
+            ]
+        });
+        
+        const checkinEN = formatDateEN(b.checkin);
+        const checkoutEN = formatDateEN(b.checkout);
+        steps.push({
+            hotelMsg: `And your stay is from ${checkinEN} to ${checkoutEN} (${b.nights} nights). Is that still correct?`,
+            options: [
+                { text: `Yes, ${b.nights} nights from ${checkinEN} to ${checkoutEN}.`, correct: true, next: 3, feedback: "✅ Dates confirmed." },
+                { text: "No, I need 2 nights.", correct: false, next: 2, feedback: "❌ Incorrect dates." },
+                { text: "I'd like to change to July 10-12.", correct: false, next: 2, feedback: "❌ Wrong dates." }
+            ]
+        });
+        
+        steps.push({
+            hotelMsg: `You have ${b.adults} adult(s) and ${b.children} child(ren). Is that accurate?`,
+            options: [
+                { text: `Yes, ${b.adults} adult(s) and ${b.children} child(ren).`, correct: true, next: 4, feedback: "✅ Guest count correct." },
+                { text: "No, we have 2 adults only.", correct: false, next: 3, feedback: "❌ Wrong guest number." },
+                { text: "Actually 3 adults and 1 child.", correct: false, next: 3, feedback: "❌ Incorrect." }
+            ]
+        });
+        
+        if (b.breakfast) {
+            steps.push({
+                category: 'breakfast',
+                hotelMsg: "You added breakfast for all adults. That's $15 per person per day.",
+                options: [
+                    { text: "Yes, I'd like to keep breakfast.", correct: true, next: 5, feedback: "✅ Breakfast kept." },
+                    { text: "No, remove it.", correct: false, next: 4, feedback: "❌ Your booking includes breakfast." },
+                    { text: "Add for one adult only.", correct: false, next: 4, feedback: "❌ Cannot change." }
+                ]
+            });
+        } else {
+            steps.push({
+                category: 'breakfast',
+                hotelMsg: "You did not add breakfast. Would you like to add it?",
+                options: [
+                    { text: "No, thank you. I don't need breakfast.", correct: true, next: 5, feedback: "✅ No breakfast." },
+                    { text: "Yes, add for everyone.", correct: false, next: 4, feedback: "❌ You chose no breakfast." },
+                    { text: "Add for one day only.", correct: false, next: 4, feedback: "❌ Not available." }
+                ]
+            });
+        }
+        
+        if (b.parking === "self") {
+            steps.push({
+                category: 'parking',
+                hotelMsg: "You selected self-parking ($15/night).",
+                options: [
+                    { text: "That's correct. Self-parking, please.", correct: true, next: 6, feedback: "✅ Self-parking." },
+                    { text: "I prefer valet.", correct: false, next: 5, feedback: "❌ You chose self-parking." },
+                    { text: "No parking needed.", correct: false, next: 5, feedback: "❌ Wrong." }
+                ]
+            });
+        } else if (b.parking === "valet") {
+            steps.push({
+                category: 'parking',
+                hotelMsg: "You selected valet parking ($25/night).",
+                options: [
+                    { text: "That's correct. Valet, please.", correct: true, next: 6, feedback: "✅ Valet." },
+                    { text: "I'd like self-parking.", correct: false, next: 5, feedback: "❌ You chose valet." },
+                    { text: "No parking.", correct: false, next: 5, feedback: "❌ Incorrect." }
+                ]
+            });
+        } else {
+            steps.push({
+                category: 'parking',
+                hotelMsg: "You did not select parking. Do you need a parking space?",
+                options: [
+                    { text: "No parking needed, thanks.", correct: true, next: 6, feedback: "✅ No parking." },
+                    { text: "I need self-parking.", correct: false, next: 5, feedback: "❌ You chose no parking." },
+                    { text: "Valet, please.", correct: false, next: 5, feedback: "❌ Not selected." }
+                ]
+            });
+        }
+        
+        if (b.quietRoom) {
+            steps.push({
+                category: 'quietRoom',
+                hotelMsg: "We have noted your preference for a quiet room away from the street.",
+                options: [
+                    { text: "Yes, thank you for noting that.", correct: true, next: 7, feedback: "✅ Quiet room." },
+                    { text: "I prefer ocean view.", correct: false, next: 6, feedback: "❌ You requested quiet room." },
+                    { text: "No need.", correct: false, next: 6, feedback: "❌ Wrong." }
+                ]
+            });
+        } else {
+            steps.push({
+                category: 'quietRoom',
+                hotelMsg: "Do you have any room preferences?",
+                options: [
+                    { text: "No special preferences, thank you.", correct: true, next: 7, feedback: "✅ No preferences." },
+                    { text: "I'd prefer a quiet room.", correct: false, next: 6, feedback: "❌ You didn't request quiet room." },
+                    { text: "Sea view, please.", correct: false, next: 6, feedback: "❌ Not selected." }
+                ]
+            });
+        }
+        
+        if (b.rewardsMember) {
+            steps.push({
+                category: 'rewards',
+                hotelMsg: "I see you are a rewards member. You'll earn points and receive complimentary late check-out until 1 PM.",
+                options: [
+                    { text: "Great, I'm already a member. Can I get late check-out?", correct: true, next: 8, feedback: "✅ Late check-out noted." },
+                    { text: "I'm not a member.", correct: false, next: 7, feedback: "❌ You are a member." },
+                    { text: "No, I don't need late check-out.", correct: false, next: 7, feedback: "❌ As a member, it's automatic." }
+                ]
+            });
+        } else {
+            steps.push({
+                category: 'rewards',
+                hotelMsg: "Would you like to join our rewards program? It's free and you'll earn points for this stay.",
+                options: [
+                    { text: "No, thank you. I'll skip.", correct: true, next: 8, feedback: "✅ No membership." },
+                    { text: "Yes, I'd like to sign up.", correct: false, next: 7, feedback: "❌ You declined membership." },
+                    { text: "Tell me benefits.", correct: false, next: 7, feedback: "❌ Please select correct response." }
+                ]
+            });
+        }
+        
+        let lateCheckoutStepIndex = -1;
+        if (b.lateCheckout) {
+            lateCheckoutStepIndex = steps.length;
+            steps.push({
+                category: 'lateCheckout',
+                hotelMsg: "You requested a late check-out. Would you still like that?",
+                options: [
+                    { text: "Yes, please keep the late check-out.", correct: true, next: steps.length + 1, feedback: "✅ Late check-out confirmed." },
+                    { text: "No, I don't need late check-out.", correct: false, next: lateCheckoutStepIndex, feedback: "❌ Your booking includes late check-out. Please confirm." },
+                    { text: "I want to cancel it.", correct: false, next: lateCheckoutStepIndex, feedback: "❌ Please confirm the late check-out request." }
+                ]
+            });
+        }
+        
+        const nameStepIndex = steps.length;
+        steps.push({
+            hotelMsg: "Perfect! Your reservation is almost ready. May I have your full name for confirmation?",
+            options: [
+                { text: "My name is Zhang Wei.", correct: true, next: steps.length + 1, feedback: "✅ Thank you, Mr. Zhang." },
+                { text: "Sarah Johnson.", correct: false, next: nameStepIndex, feedback: "❌ Name mismatch." },
+                { text: "Michael Chen.", correct: false, next: nameStepIndex, feedback: "❌ Wrong name." }
+            ]
+        });
+        
+        let finalMsg = `Thank you! Your ${b.roomName} from ${formatDateEN(b.checkin)} to ${formatDateEN(b.checkout)} (${b.nights} nights) is confirmed. Total: $${b.totalPrice}. `;
+        if (b.lateCheckout) finalMsg += "We've noted your late check-out request. ";
+        finalMsg += "Is there anything else I can help with?";
+        steps.push({
+            hotelMsg: finalMsg,
+            options: [
+                { text: "That's all, thank you. See you soon!", correct: true, next: -1, feedback: "✅ We look forward to welcoming you!" },
+                { text: "Can I request a late check-out?", correct: false, next: steps.length - 1, feedback: "❌ Already noted/not available." },
+                { text: "I need to change my room.", correct: false, next: steps.length - 1, feedback: "❌ Changes not allowed." }
+            ],
+            final: true
+        });
+        
+        return steps;
+    }
+
+    function renderConversationStep() {
+        if (!conversationActive) return;
+        if (convoFinished) {
+            const div = document.createElement('div');
+            div.className = 'message hotel-msg';
+            div.innerText = "🎉 Congratulations! You've completed the conversation. You can restart or go back.";
+            chatWindow.insertBefore(div, optionsDiv);
+            optionsDiv.innerHTML = '';
+            return;
+        }
+        if (currentStepIndex >= currentSteps.length) { convoFinished = true; renderConversationStep(); return; }
+        const step = currentSteps[currentStepIndex];
+        const hotelDiv = document.createElement('div');
+        hotelDiv.className = 'message hotel-msg';
+        hotelDiv.innerText = step.hotelMsg;
+        chatWindow.insertBefore(hotelDiv, optionsDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        optionsDiv.innerHTML = '';
+        step.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt.text;
+            btn.disabled = false;
+            btn.onclick = () => {
+                btn.classList.add('option-btn-clicked');
+                btn.disabled = true;
+                
+                const guestDiv = document.createElement('div');
+                guestDiv.className = 'message guest-msg';
+                guestDiv.innerText = opt.text;
+                chatWindow.insertBefore(guestDiv, optionsDiv);
+                if (opt.correct) {
+                    if (step.category) {
+                        const cat = step.category;
+                        if (cat === 'breakfast') confirmedOptions.breakfast = true;
+                        if (cat === 'parking') confirmedOptions.parking = true;
+                        if (cat === 'quietRoom') confirmedOptions.quietRoom = true;
+                        if (cat === 'rewards') confirmedOptions.rewards = true;
+                        if (cat === 'lateCheckout') confirmedOptions.lateCheckout = true;
+                        updateConvoSummaryWithConfirm(currentBooking, confirmedOptions);
+                    }
+                    feedbackDiv.className = 'feedback feedback-success';
+                    feedbackDiv.innerText = opt.feedback;
+                    setTimeout(() => { feedbackDiv.innerText = ''; feedbackDiv.className = 'feedback'; }, 1500);
+                    if (opt.next === -1 || step.final) { convoFinished = true; renderConversationStep(); }
+                    else { currentStepIndex = opt.next; renderConversationStep(); }
+                } else {
+                    feedbackDiv.className = 'feedback feedback-error';
+                    feedbackDiv.innerText = opt.feedback;
+                    setTimeout(() => { feedbackDiv.innerText = ''; feedbackDiv.className = 'feedback'; }, 2000);
+                }
+            };
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function startConversation(booking) {
+        conversationActive = true;
+        convoFinished = false;
+        currentStepIndex = 0;
+        confirmedOptions = { breakfast: false, parking: false, quietRoom: false, rewards: false, lateCheckout: false };
+        currentSteps = buildDialogueSteps(booking);
+        while (chatWindow.children.length > 0) {
+            if (chatWindow.children[0] === optionsDiv) break;
+            chatWindow.removeChild(chatWindow.children[0]);
+        }
+        updateConvoSummaryWithConfirm(booking, confirmedOptions);
+        renderConversationStep();
+    }
+
+    function resetConversation() {
+        if (!conversationActive || !currentBooking) return;
+        while (chatWindow.children.length > 0) {
+            if (chatWindow.children[0] === optionsDiv) break;
+            chatWindow.removeChild(chatWindow.children[0]);
+        }
+        currentStepIndex = 0;
+        convoFinished = false;
+        confirmedOptions = { breakfast: false, parking: false, quietRoom: false, rewards: false, lateCheckout: false };
+        updateConvoSummaryWithConfirm(currentBooking, confirmedOptions);
+        renderConversationStep();
+    }
+
+    submitBtn.onclick = () => {
+        const booking = captureBooking();
+        if (booking.nights <= 0 || booking.adults === 0) {
+            alert("Please select valid dates and at least one adult.");
+            return;
+        }
+        currentBooking = booking;
+        showConfirmation(booking);
+        setStep(2);
+    };
+    backToBookingBtn.onclick = () => setStep(1);
+    startConvoBtn.onclick = () => {
+        if (!currentBooking) return;
+        setStep(3);
+        startConversation(currentBooking);
+    };
+    backToConfirmBtn.onclick = () => setStep(2);
+    restartConvoBtn.onclick = () => { if (conversationActive) resetConversation(); };
+    
+    function setStep(step) {
+        step1Div.classList.remove('active');
+        step2Div.classList.remove('active');
+        step3Div.classList.remove('active');
+        if (step === 1) step1Div.classList.add('active');
+        if (step === 2) step2Div.classList.add('active');
+        if (step === 3) step3Div.classList.add('active');
+        step1Ind.classList.remove('active', 'completed');
+        step2Ind.classList.remove('active', 'completed');
+        step3Ind.classList.remove('active', 'completed');
+        if (step >= 1) step1Ind.classList.add('completed');
+        if (step >= 2) step2Ind.classList.add('completed');
+        if (step >= 3) step3Ind.classList.add('completed');
+        if (step === 1) step1Ind.classList.add('active');
+        if (step === 2) step2Ind.classList.add('active');
+        if (step === 3) step3Ind.classList.add('active');
+    }
+
+    const selfPark = document.getElementById('parkingSelf');
+    const valetPark = document.getElementById('parkingValet');
+    selfPark.addEventListener('change', () => { if (selfPark.checked) valetPark.checked = false; updatePricePreview(); });
+    valetPark.addEventListener('change', () => { if (valetPark.checked) selfPark.checked = false; updatePricePreview(); });
+</script>
+</body>
+</html>
